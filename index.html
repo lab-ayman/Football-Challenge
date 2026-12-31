@@ -196,43 +196,37 @@ FOOTBALL CHALLENGE © 2026
 <script>
 
 let playerCount = 0;
-
 const footballQuestions = [
-  [
-    'من سجل هدف ريال مدريد في نهائي دوري الأبطال 2002؟',
-    'أي منتخب أقصى البرازيل من مونديال 1982؟',
-    'من كان مدرب اليونان في يورو 2004؟',
-    'ما أول نادٍ فاز بخمس نسخ متتالية من كأس أوروبا؟',
-    'من سجل هدف الفوز لإسبانيا في نهائي مونديال 2010؟'
-  ],
-  [
-    'أي فريق هزم برشلونة 4-0 في نصف نهائي دوري الأبطال 2013؟',
-    'من سجل هدف الفوز لمانشستر يونايتد في نهائي 1999؟',
-    'ما أول منتخب أفريقي وصل إلى نصف نهائي كأس العالم؟',
-    'من كان حارس إيطاليا في نهائي مونديال 2006؟',
-    'أي نادٍ فاز بدوري الأبطال ثلاث مرات متتالية بين 2016 و2018؟'
-  ],
-  [
-    'من سجل أسرع هدف في تاريخ نهائيات كأس العالم؟',
-    'أي منتخب فاز بيورو 1992 بعد دخوله بديلاً عن يوغوسلافيا؟',
-    'من سجل ثلاثية في نهائي كأس العالم 1966؟',
-    'أي نادٍ خسر نهائي دوري الأبطال 2004 أمام بورتو؟',
-    'من فاز بالكرة الذهبية عام 1995؟'
-  ],
-  [
-    'من كان مدرب أياكس عند فوزه بدوري الأبطال 1995؟',
-    'أي منتخب أقصى ألمانيا من مونديال 2002 في ربع النهائي؟',
-    'من سجل هدف تشيلسي في نهائي دوري الأبطال 2012؟',
-    'ما النادي الذي لعب له بيرلو قبل انتقاله إلى يوفنتوس؟',
-    'من فاز بالحذاء الذهبي في مونديال 2014؟'
-  ],
-  [
-    'أي فريق أقصى ريال مدريد من دوري الأبطال موسم 2009-2010؟',
-    'من سجل هدف الفوز لبايرن في نهائي دوري الأبطال 2013؟',
-    'أي منتخب خسر نهائي يورو 2000 أمام فرنسا؟',
-    'من فاز بالكرة الذهبية ثلاث مرات متتالية بين 1983 و1985؟',
-    'أي نادٍ حقق الثلاثية التاريخية عام 1999؟'
-  ]
+  {
+    level: "صعب",
+    question: "من كان هداف دوري أبطال أوروبا موسم 2006-2007؟",
+    options: ["كاكا", "ديدييه دروغبا", "رود فان نيستلروي", "فرانشيسكو توتي"],
+    answer: 0
+  },
+  {
+    level: "صعب جداً",
+    question: "أي منتخب أقصى البرازيل من كأس العالم 1986؟",
+    options: ["فرنسا", "ألمانيا الغربية", "الأرجنتين", "إيطاليا"],
+    answer: 0
+  },
+  {
+    level: "خبير",
+    question: "من سجل هدف الفوز لمانشستر يونايتد في نهائي دوري الأبطال 1999؟",
+    options: ["دوايت يورك", "أولي غونار سولشاير", "تيدي شيرينغهام", "ديفيد بيكهام"],
+    answer: 1
+  },
+  {
+    level: "خبير جداً",
+    question: "أي نادٍ فاز بكأس أوروبا عام 1986؟",
+    options: ["ستيوا بوخارست", "برشلونة", "بايرن ميونخ", "بنفيكا"],
+    answer: 0
+  },
+  {
+    level: "تحدي النخبة",
+    question: "من فاز بالكرة الذهبية عام 1995؟",
+    options: ["جورج ويا", "باولو مالديني", "يورغن كلينسمان", "روماريو"],
+    answer: 0
+  }
 ];
 
 function chooseMode(count) {
@@ -293,16 +287,43 @@ function startGame() {
     ).join('') +
     '</div>';
 }
+let scores = [];
 
+function checkAnswer(cardNumber, selected) {
+  const q = footballQuestions[cardNumber - 1];
+  const result = document.getElementById('answerResult');
+
+  if (selected === q.answer) {
+    result.innerHTML = '✅ إجابة صحيحة! +10 نقاط';
+    scores[0] = (scores[0] || 0) + 10;
+  } else {
+    result.innerHTML = '❌ إجابة خاطئة! الإجابة الصحيحة: ' +
+      q.options[q.answer];
+  }
+
+  document.getElementById('playersInfo').innerHTML =
+    '<p>🏆 النقاط: ' + (scores[0] || 0) + '</p>';
+}
 function openCard(cardNumber) {
-  const questions = footballQuestions[cardNumber - 1];
+  const q = footballQuestions[cardNumber - 1];
 
   document.getElementById('cardsBoard').innerHTML =
-    '<h3>⚽ أسئلة البطاقة ' + cardNumber + '</h3>' +
-    questions.map((q, i) =>
-      '<p>' + (i + 1) + '. ' + q + '</p>'
+    '<h3>🏆 البطاقة ' + cardNumber + '</h3>' +
+    '<h4>مستوى الصعوبة: ' + q.level + '</h4>' +
+    '<div class="question-card">' +
+    '<h3>' + q.question + '</h3>' +
+
+    q.options.map((option, i) =>
+      '<button onclick="checkAnswer(' + cardNumber + ',' + i + ')" ' +
+      'style="display:block;width:100%;margin:10px 0;padding:14px;' +
+      'background:#211b0c;color:#ffd700;border:1px solid #c69b25;' +
+      'border-radius:10px;font-size:16px;cursor:pointer;">' +
+      String.fromCharCode(65 + i) + ' - ' + option +
+      '</button>'
     ).join('') +
-    '<button onclick="startGame()" style="padding:12px 25px;border-radius:10px;background:#ffd700;cursor:pointer;">العودة للبطاقات</button>';
+
+    '<p id="answerResult"></p>' +
+    '</div>';
 }
 </script>
 </body>
