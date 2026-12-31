@@ -149,22 +149,43 @@ font-size:13px;
 <h2>اختر نمط المنافسة</h2>
 
 <div class="modes">
-<div class="mode">
+
+<div class="mode" onclick="chooseMode(2)">
 <span>⚽</span>
 1 ضد 1
 </div>
 
-<div class="mode">
+<div class="mode" onclick="chooseMode(4)">
 <span>👥</span>
 2 ضد 2
 </div>
-<div class="mode">
+
+<div class="mode" onclick="chooseMode(3)">
 <span>🏆</span>
 1 ضد 1 ضد 1
-</div>  
+</div>
+
 </div>
 
 <footer>
+<section id="setup" style="display:none;padding:25px 15px;">
+<h2 id="setupTitle">إعداد اللاعبين</h2>
+
+<div id="playerInputs"></div>
+
+<button onclick="startGame()" style="
+background:linear-gradient(135deg,#ffd700,#a87908);
+color:#111;
+border:0;
+padding:14px 30px;
+border-radius:10px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+margin-top:20px;">
+ابدأ المنافسة ⚽
+</button>
+</section>  
 FOOTBALL CHALLENGE © 2026
 </footer>
 
