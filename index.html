@@ -513,6 +513,7 @@ signInAnonymously(auth)
 
 window.firebaseDatabase = database;
 window.firebaseAuth = auth;
+
 window.createRoom = async function() {
   const status = document.getElementById('roomStatus');
 
@@ -524,31 +525,41 @@ window.createRoom = async function() {
       return;
     }
 
+    if (![2, 3, 4].includes(playerCount)) {
+      status.textContent = 'اختار نمط اللعب أولاً';
+      return;
+    }
+
     const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
 
-   const roomData = {
-  host: user.uid,
-  status: 'waiting',
-  mode: playerCount,
-  maxPlayers: playerCount,
-  createdAt: Date.now(),
+    const roomData = {
+      host: user.uid,
+      status: 'waiting',
+      mode: playerCount,
+      maxPlayers: playerCount,
+      createdAt: Date.now(),
       players: {
         [user.uid]: {
-name: document.getElementById('player1')?.value.trim() || 'صاحب الغرفة',          score: 0
+          name: 'Player 1',
+          number: 1,
+          score: 0
         }
       }
     };
 
     await set(ref(database, 'rooms/' + roomCode), roomData);
-watchRoom(roomCode);
+
+    watchRoom(roomCode);
+
     document.getElementById('roomCode').value = roomCode;
-    status.textContent = 'تم إنشاء الغرفة! أرسل الرمز للاعبين: ' + roomCode;
+    status.textContent = 'تم إنشاء الغرفة! رمز الدعوة: ' + roomCode;
 
   } catch (error) {
     console.error(error);
     status.textContent = 'تعذر إنشاء الغرفة: ' + error.message;
   }
-};  
+};
+
 window.watchRoom = function(code) {
   const roomRef = ref(database, 'rooms/' + code);
 
@@ -609,7 +620,8 @@ window.startOnlineGame = async function() {
     alert('تعذر بدء المنافسة: ' + error.message);
   }
 };  
-  window.joinRoom = async function() {
+ 
+window.joinRoom = async function() {
   const status = document.getElementById('roomStatus');
   const code = document.getElementById('roomCode').value.trim().toUpperCase();
 
@@ -627,49 +639,60 @@ window.startOnlineGame = async function() {
     }
 
     const roomRef = ref(database, 'rooms/' + code);
-    const snapshot = await get(roomRef);
 
-    if (!snapshot.exists()) {
-      status.textContent = 'رمز الغرفة غير صحيح';
-      return;
-    }
+    let failureReason = '';
 
-    const room = snapshot.val();
+    const result = await runTransaction(roomRef, room => {
 
-    if (room.status !== 'waiting') {
-      status.textContent = 'هذه الغرفة غير متاحة';
-      return;
-    }
+      if (!room) {
+        failureReason = 'رمز الغرفة غير صحيح';
+        return;
+      }
 
-    const players = room.players || {};
+      if (room.players && room.players[user.uid]) {
+        return room;
+      }
 
-    if (players[user.uid]) {
-      watchRoom(code);
-      status.textContent = 'أنت موجود في الغرفة بالفعل';
-      return;
-    }
+      if (room.status !== 'waiting') {
+        failureReason = 'هذه الغرفة غير متاحة';
+        return;
+      }
 
-    if (Object.keys(players).length >= room.maxPlayers) {
-      status.textContent = 'الغرفة مكتملة';
-      return;
-    }
+      const players = room.players || {};
+      const playerNumber = Object.keys(players).length + 1;
 
-    const playerName =
-      document.getElementById('player1')?.value.trim() || 'لاعب جديد';
+      if (playerNumber > room.maxPlayers) {
+        failureReason = 'الغرفة مكتملة';
+        return;
+      }
 
-    await set(ref(database, 'rooms/' + code + '/players/' + user.uid), {
-      name: playerName,
-      score: 0
+      room.players = players;
+
+      room.players[user.uid] = {
+        name: 'Player ' + playerNumber,
+        number: playerNumber,
+        score: 0
+      };
+
+      return room;
     });
 
+    if (!result.committed) {
+      status.textContent = failureReason || 'تعذر الانضمام للغرفة';
+      return;
+    }
+
     watchRoom(code);
-    status.textContent = 'تم الانضمام للغرفة بنجاح! 🎮';
+
+    status.textContent = 'تم الانضمام بنجاح! أنت Player ' +
+      result.snapshot.val().players[user.uid].number + ' 🎮';
 
   } catch (error) {
     console.error(error);
     status.textContent = 'تعذر الانضمام: ' + error.message;
   }
 };
+
 
 </script>  
 </body>
