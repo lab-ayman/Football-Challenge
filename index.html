@@ -186,6 +186,11 @@ margin-top:20px;">
 ابدأ المنافسة ⚽
 </button>
 </section>  
+<section id="game" style="display:none;padding:25px 15px;">
+<h2>⚽ ساحة التحدي</h2>
+<div id="playersInfo"></div>
+<div id="cardsBoard"></div>
+</section>  
 FOOTBALL CHALLENGE © 2026
 </footer>
 <script>
@@ -228,8 +233,20 @@ function startGame() {
     }
   }
 
-  alert('تم تسجيل اللاعبين! المرحلة القادمة: بطاقات الأسئلة ⚽');
-}  
+document.getElementById('setup').style.display = 'none';
+document.getElementById('game').style.display = 'block';
+
+let names = [];
+
+for (let i = 1; i <= playerCount; i++) {
+  names.push(document.getElementById('player' + i).value.trim());
+}
+
+document.getElementById('playersInfo').innerHTML =
+  names.map(name => '<p>⚽ ' + name + ' : 0 نقطة</p>').join('');
+
+document.getElementById('cardsBoard').innerHTML =
+  '<h3>اختر بطاقة الأسئلة</h3>';}  
 </script>
 </body>
 </html>
