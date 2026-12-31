@@ -545,9 +545,51 @@ window.watchRoom = function(code) {
 
     document.getElementById('roomStatus').textContent =
       'اللاعبون: ' + players.length + ' / ' + room.maxPlayers;
+
+    if (room.status === 'playing') {
+      document.getElementById('roomStatus').textContent =
+        '🏆 بدأت المنافسة!';
+
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('game').style.display = 'block';
+    }
   });
+};
+window.startOnlineGame = async function() {
+  const code = document.getElementById('roomCode').value.trim().toUpperCase();
+  const user = auth.currentUser;
+
+  if (!code || !user) return;
+
+  try {
+    const snapshot = await get(ref(database, 'rooms/' + code));
+
+    if (!snapshot.exists()) return;
+
+    const room = snapshot.val();
+
+    if (room.host !== user.uid) {
+      alert('فقط صاحب الغرفة يستطيع بدء المنافسة');
+      return;
+    }
+
+    const players = Object.keys(room.players || {});
+
+    if (players.length < room.maxPlayers) {
+      alert('انتظر اكتمال عدد اللاعبين');
+      return;
+    }
+
+    await update(ref(database, 'rooms/' + code), {
+      status: 'playing'
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert('تعذر بدء المنافسة: ' + error.message);
+  }
 };  
-window.joinRoom = async function() {
+  window.joinRoom = async function() {
   const status = document.getElementById('roomStatus');
   const code = document.getElementById('roomCode').value.trim().toUpperCase();
 
@@ -565,40 +607,42 @@ window.joinRoom = async function() {
     }
 
     const roomRef = ref(database, 'rooms/' + code);
-    let joinError = '';
+    const snapshot = await get(roomRef);
 
-    const result = await runTransaction(roomRef, room => {
-      if (!room) {
-        joinError = 'رمز الغرفة غير صحيح';
-        return;
-      }
-
-      if (room.status !== 'waiting') {
-        joinError = 'هذه الغرفة غير متاحة';
-        return;
-      }
-
-      room.players = room.players || {};
-
-      if (room.players[user.uid]) return room;
-
-      if (Object.keys(room.players).length >= room.maxPlayers) {
-        joinError = 'الغرفة مكتملة';
-        return;
-      }
-
-      room.players[user.uid] = {
-name: document.getElementById('player1')?.value.trim() || 'لاعب جديد',        score: 0
-      };
-
-      return room;
-    });
-
-    if (!result.committed) {
-      status.textContent = joinError || 'تعذر الانضمام للغرفة';
+    if (!snapshot.exists()) {
+      status.textContent = 'رمز الغرفة غير صحيح';
       return;
     }
-watchRoom(code);
+
+    const room = snapshot.val();
+
+    if (room.status !== 'waiting') {
+      status.textContent = 'هذه الغرفة غير متاحة';
+      return;
+    }
+
+    const players = room.players || {};
+
+    if (players[user.uid]) {
+      watchRoom(code);
+      status.textContent = 'أنت موجود في الغرفة بالفعل';
+      return;
+    }
+
+    if (Object.keys(players).length >= room.maxPlayers) {
+      status.textContent = 'الغرفة مكتملة';
+      return;
+    }
+
+    const playerName =
+      document.getElementById('player1')?.value.trim() || 'لاعب جديد';
+
+    await set(ref(database, 'rooms/' + code + '/players/' + user.uid), {
+      name: playerName,
+      score: 0
+    });
+
+    watchRoom(code);
     status.textContent = 'تم الانضمام للغرفة بنجاح! 🎮';
 
   } catch (error) {
@@ -606,6 +650,7 @@ watchRoom(code);
     status.textContent = 'تعذر الانضمام: ' + error.message;
   }
 };
+
 </script>  
 </body>
 </html>
