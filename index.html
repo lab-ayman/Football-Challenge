@@ -449,6 +449,32 @@ function nextQuestion(cardNumber) {
       '</div>';
   }
 }  
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
+  authDomain: "football-challenge-60f5e.firebaseapp.com",
+  databaseURL: "https://football-challenge-60f5e-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "football-challenge-60f5e",
+  storageBucket: "football-challenge-60f5e.firebasestorage.app",
+  messagingSenderId: "148003386626",
+  appId: "1:148003386626:web:a1488f37d9cd0cfecbfe1b"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+signInAnonymously(auth)
+  .then(() => console.log("Firebase connected successfully"))
+  .catch(error => console.error("Firebase error:", error));
+
+window.firebaseDatabase = database;
+window.firebaseAuth = auth;
+</script>  
 </script>
 </body>
 </html>
