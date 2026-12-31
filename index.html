@@ -250,7 +250,28 @@ font-size:13px;
 <h2 id="setupTitle">إعداد اللاعبين</h2>
 
 <div id="playerInputs"></div>
+<div style="margin-top:25px;padding:20px;border:1px solid #c69b25;border-radius:12px;">
 
+  <h3 style="color:#ffd700;">🌐 اللعب أونلاين</h3>
+
+  <button onclick="createRoom()" style="padding:12px;margin:5px;">
+    إنشاء غرفة 🎮
+  </button>
+
+  <p style="color:white;">أو أدخل رمز الغرفة:</p>
+
+  <input id="roomCode"
+    type="text"
+    placeholder="أدخل رمز الغرفة"
+    style="padding:12px;border-radius:8px;text-align:center;">
+
+  <button onclick="joinRoom()" style="padding:12px;margin:5px;">
+    انضمام للغرفة
+  </button>
+
+  <p id="roomStatus" style="color:#ffd700;"></p>
+
+</div>
 <button onclick="startGame()" style="
 background:linear-gradient(135deg,#ffd700,#a87908);
 color:#111;
