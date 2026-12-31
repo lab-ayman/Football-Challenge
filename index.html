@@ -188,6 +188,48 @@ margin-top:20px;">
 </section>  
 FOOTBALL CHALLENGE © 2026
 </footer>
+<script>
+let playerCount = 0;
 
+function chooseMode(count) {
+  playerCount = count;
+
+  const setup = document.getElementById('setup');
+  const inputs = document.getElementById('playerInputs');
+  const title = document.getElementById('setupTitle');
+
+  title.textContent = count === 2 ? 'إعداد لاعبي 1 ضد 1' :
+                      count === 4 ? 'إعداد لاعبي 2 ضد 2' :
+                      'إعداد لاعبي 1 ضد 1 ضد 1';
+
+  inputs.innerHTML = '';
+
+  for (let i = 1; i <= count; i++) {
+    const label = count === 4
+      ? (i <= 2 ? 'الفريق الأول - لاعب ' + i : 'الفريق الثاني - لاعب ' + (i-2))
+      : 'اللاعب ' + i;
+
+    inputs.innerHTML += '<p><input type="text" id="player' + i +
+      '" placeholder="' + label +
+      '" style="padding:12px;border-radius:8px;border:1px solid #c69b25;background:#17130a;color:white;width:min(90%,280px);"></p>';
+  }
+
+  setup.style.display = 'block';
+  setup.scrollIntoView({behavior:'smooth'});
+}
+function startGame() {
+  for (let i = 1; i <= playerCount; i++) {
+    const input = document.getElementById('player' + i);
+
+    if (!input.value.trim()) {
+      alert('اكتب اسم كل اللاعبين أولاً');
+      input.focus();
+      return;
+    }
+  }
+
+  alert('تم تسجيل اللاعبين! المرحلة القادمة: بطاقات الأسئلة ⚽');
+}  
+</script>
 </body>
 </html>
