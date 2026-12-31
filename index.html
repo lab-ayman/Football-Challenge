@@ -474,8 +474,7 @@ function openCard(cardNumber) {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const firebaseConfig = {
+import { getDatabase, ref, set, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";const firebaseConfig = {
   apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
   authDomain: "football-challenge-60f5e.firebaseapp.com",
   databaseURL: "https://football-challenge-60f5e-default-rtdb.europe-west1.firebasedatabase.app",
@@ -508,10 +507,12 @@ window.createRoom = async function() {
 
     const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
 
-    const roomData = {
-      host: user.uid,
-      status: 'waiting',
-      createdAt: Date.now(),
+   const roomData = {
+  host: user.uid,
+  status: 'waiting',
+  mode: playerCount,
+  maxPlayers: playerCount,
+  createdAt: Date.now(),
       players: {
         [user.uid]: {
           name: 'صاحب الغرفة',
@@ -548,24 +549,40 @@ window.joinRoom = async function() {
     }
 
     const roomRef = ref(database, 'rooms/' + code);
-    const snapshot = await get(roomRef);
+    let joinError = '';
 
-    if (!snapshot.exists()) {
-      status.textContent = 'رمز الغرفة غير صحيح';
-      return;
-    }
+    const result = await runTransaction(roomRef, room => {
+      if (!room) {
+        joinError = 'رمز الغرفة غير صحيح';
+        return;
+      }
 
-    const room = snapshot.val();
+      if (room.status !== 'waiting') {
+        joinError = 'هذه الغرفة غير متاحة';
+        return;
+      }
 
-    if (room.status !== 'waiting') {
-      status.textContent = 'هذه الغرفة غير متاحة';
-      return;
-    }
+      room.players = room.players || {};
 
-    await set(ref(database, 'rooms/' + code + '/players/' + user.uid), {
-      name: 'لاعب جديد',
-      score: 0
+      if (room.players[user.uid]) return room;
+
+      if (Object.keys(room.players).length >= room.maxPlayers) {
+        joinError = 'الغرفة مكتملة';
+        return;
+      }
+
+      room.players[user.uid] = {
+        name: 'لاعب جديد',
+        score: 0
+      };
+
+      return room;
     });
+
+    if (!result.committed) {
+      status.textContent = joinError || 'تعذر الانضمام للغرفة';
+      return;
+    }
 
     status.textContent = 'تم الانضمام للغرفة بنجاح! 🎮';
 
@@ -573,7 +590,7 @@ window.joinRoom = async function() {
     console.error(error);
     status.textContent = 'تعذر الانضمام: ' + error.message;
   }
-};  
+};
 </script>  
 </body>
 </html>
