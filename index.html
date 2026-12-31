@@ -351,12 +351,7 @@ function startGame() {
 
   document.getElementById('setup').style.display = 'none';
   document.getElementById('game').style.display = 'block';
-  result.innerHTML +=
-    '<br><button onclick="nextQuestion(' + cardNumber + ')" ' +
-    'style="margin-top:20px;background:linear-gradient(135deg,#ffd700,#a87908);' +
-    'color:#111;padding:14px 25px;border:0;border-radius:12px;' +
-    'font-weight:bold;font-size:17px;cursor:pointer;">' +
-    'السؤال التالي ←</button>';
+
   document.getElementById('playersInfo').innerHTML =
     names.map(name => '<p>⚽ ' + name + ' : 0 نقطة</p>').join('');
 
