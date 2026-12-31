@@ -474,8 +474,7 @@ function openCard(cardNumber) {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";const firebaseConfig = {
-  apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
+import { getDatabase, ref, set, get, runTransaction, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";  apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
   authDomain: "football-challenge-60f5e.firebaseapp.com",
   databaseURL: "https://football-challenge-60f5e-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "football-challenge-60f5e",
@@ -521,7 +520,7 @@ name: document.getElementById('player1')?.value.trim() || 'صاحب الغرفة
     };
 
     await set(ref(database, 'rooms/' + roomCode), roomData);
-
+watchRoom(roomCode);
     document.getElementById('roomCode').value = roomCode;
     status.textContent = 'تم إنشاء الغرفة! أرسل الرمز للاعبين: ' + roomCode;
 
@@ -529,6 +528,24 @@ name: document.getElementById('player1')?.value.trim() || 'صاحب الغرفة
     console.error(error);
     status.textContent = 'تعذر إنشاء الغرفة: ' + error.message;
   }
+};  
+window.watchRoom = function(code) {
+  const roomRef = ref(database, 'rooms/' + code);
+
+  onValue(roomRef, snapshot => {
+    if (!snapshot.exists()) return;
+
+    const room = snapshot.val();
+    const players = Object.values(room.players || {});
+
+    document.getElementById('playersInfo').innerHTML =
+      players.map(player =>
+        '<p>⚽ ' + player.name + ' : ' + player.score + ' نقطة</p>'
+      ).join('');
+
+    document.getElementById('roomStatus').textContent =
+      'اللاعبون: ' + players.length + ' / ' + room.maxPlayers;
+  });
 };  
 window.joinRoom = async function() {
   const status = document.getElementById('roomStatus');
@@ -581,7 +598,7 @@ name: document.getElementById('player1')?.value.trim() || 'لاعب جديد',  
       status.textContent = joinError || 'تعذر الانضمام للغرفة';
       return;
     }
-
+watchRoom(code);
     status.textContent = 'تم الانضمام للغرفة بنجاح! 🎮';
 
   } catch (error) {
