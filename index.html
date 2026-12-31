@@ -474,8 +474,7 @@ function openCard(cardNumber) {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
+import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig = {
   apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
   authDomain: "football-challenge-60f5e.firebaseapp.com",
@@ -496,6 +495,85 @@ signInAnonymously(auth)
 
 window.firebaseDatabase = database;
 window.firebaseAuth = auth;
+window.createRoom = async function() {
+  const status = document.getElementById('roomStatus');
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      status.textContent = 'انتظر اتصال Firebase...';
+      return;
+    }
+
+    const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    const roomData = {
+      host: user.uid,
+      status: 'waiting',
+      createdAt: Date.now(),
+      players: {
+        [user.uid]: {
+          name: 'صاحب الغرفة',
+          score: 0
+        }
+      }
+    };
+
+    await set(ref(database, 'rooms/' + roomCode), roomData);
+
+    document.getElementById('roomCode').value = roomCode;
+    status.textContent = 'تم إنشاء الغرفة! أرسل الرمز للاعبين: ' + roomCode;
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'تعذر إنشاء الغرفة: ' + error.message;
+  }
+};  
+window.joinRoom = async function() {
+  const status = document.getElementById('roomStatus');
+  const code = document.getElementById('roomCode').value.trim().toUpperCase();
+
+  if (!code) {
+    status.textContent = 'أدخل رمز الغرفة أولاً';
+    return;
+  }
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      status.textContent = 'انتظر اتصال Firebase...';
+      return;
+    }
+
+    const roomRef = ref(database, 'rooms/' + code);
+    const snapshot = await get(roomRef);
+
+    if (!snapshot.exists()) {
+      status.textContent = 'رمز الغرفة غير صحيح';
+      return;
+    }
+
+    const room = snapshot.val();
+
+    if (room.status !== 'waiting') {
+      status.textContent = 'هذه الغرفة غير متاحة';
+      return;
+    }
+
+    await set(ref(database, 'rooms/' + code + '/players/' + user.uid), {
+      name: 'لاعب جديد',
+      score: 0
+    });
+
+    status.textContent = 'تم الانضمام للغرفة بنجاح! 🎮';
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'تعذر الانضمام: ' + error.message;
+  }
+};  
 </script>  
 </body>
 </html>
