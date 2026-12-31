@@ -430,7 +430,7 @@ function openCard(cardNumber) {
       '</div>' +
     '</div>';
 }
-function nextQuestion(cardNumber) {
+  function nextQuestion(cardNumber) {
   if (cardNumber < 5) {
     const stack = document.querySelector('.question-card');
 
@@ -448,7 +448,8 @@ function nextQuestion(cardNumber) {
       '<button onclick="startGame()">العودة للبطاقات الرئيسية</button>' +
       '</div>';
   }
-}  
+}
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -475,6 +476,5 @@ signInAnonymously(auth)
 window.firebaseDatabase = database;
 window.firebaseAuth = auth;
 </script>  
-</script>
 </body>
 </html>
