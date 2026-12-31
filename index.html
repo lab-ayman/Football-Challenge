@@ -491,7 +491,10 @@ function openCard(cardNumber) {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, runTransaction, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";  apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
+import { getDatabase, ref, set, get, runTransaction, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA1tBWGBA_9QGKEowkg0KaJD3GcKMNiPsA",
   authDomain: "football-challenge-60f5e.firebaseapp.com",
   databaseURL: "https://football-challenge-60f5e-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "football-challenge-60f5e",
