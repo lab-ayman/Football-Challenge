@@ -3,12 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football Challenge ⚽</title>
+<title>Football Challenge 🏆</title>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+min-height:100vh;
+font-family:Arial,sans-serif;
+color:white;
+background:#080706;
+overflow-x:hidden;
+text-align:center;
+}
+
+body::before{
+content:"";
+position:fixed;
+inset:-50%;
+background:
+radial-gradient(circle at 30% 40%,#b8860b33,transparent 25%),
+radial-gradient(circle at 70% 60%,#ffd70022,transparent 30%),
+radial-gradient(circle at 50% 50%,#8b650822,transparent 40%);
+animation:goldMove 12s ease-in-out infinite alternate;
+z-index:-2;
+}
+
+@keyframes goldMove{
+0%{transform:translate(-5%,-3%) rotate(0deg)}
+100%{transform:translate(5%,3%) rotate(12deg)}
+}
+
+.particles span{
+position:fixed;
+width:4px;
+height:4px;
+background:#ffd700;
+border-radius:50%;
+box-shadow:0 0 12px #ffd700;
+animation:float 8s linear infinite;
+z-index:-1;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);opacity:0}
+20%{opacity:1}
+100%{transform:translateY(-10vh);opacity:0}
+}
+
+header{
+padding:35px 15px 10px;
+}
+
+h1{
+font-size:clamp(30px,6vw,55px);
+color:#ffd700;
+text-shadow:0 0 20px #b8860b;
+margin-bottom:10px;
+}
+
+.subtitle{
+color:#d6c38a;
+font-size:17px;
+}
+
+.trophy{
+font-size:125px;
+margin:30px auto 15px;
+filter:drop-shadow(0 0 25px #d4a017);
+animation:trophyGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes trophyGlow{
+from{transform:translateY(0) scale(1);filter:drop-shadow(0 0 12px #d4a017)}
+to{transform:translateY(-10px) scale(1.06);filter:drop-shadow(0 0 35px #ffd700)}
+}
+
+h2{
+color:#ffd700;
+font-size:25px;
+}
+
+.modes{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:18px;
+padding:20px;
+}
+
+.mode{
+background:linear-gradient(145deg,#29200b,#100e09);
+border:1px solid #c69b25;
+border-radius:16px;
+padding:25px;
+width:220px;
+color:#fff;
+font-size:21px;
+cursor:pointer;
+transition:.3s;
+}
+
+.mode:hover{
+transform:translateY(-7px);
+box-shadow:0 0 25px #d4a01766;
+border-color:#ffd700;
+}
+
+.mode span{
+display:block;
+font-size:38px;
+margin-bottom:12px;
+}
+
+footer{
+margin-top:50px;
+padding:20px;
+color:#9b8956;
+font-size:13px;
+}
+</style>
 </head>
+
 <body>
 
-<h1>⚽ Football Challenge</h1>
-<p>تحدّى أصدقاءك واختبر معلوماتك الكروية!</p>
+<div class="particles">
+<span style="left:10%;animation-delay:0s"></span>
+<span style="left:25%;animation-delay:2s"></span>
+<span style="left:40%;animation-delay:4s"></span>
+<span style="left:60%;animation-delay:1s"></span>
+<span style="left:75%;animation-delay:3s"></span>
+<span style="left:90%;animation-delay:5s"></span>
+</div>
+
+<header>
+<h1>FOOTBALL CHALLENGE</h1>
+<p class="subtitle">اختبر معلوماتك.. نافس أصدقاءك.. وكن البطل!</p>
+</header>
+
+<div class="trophy">🏆</div>
+
+<h2>اختر نمط المنافسة</h2>
+
+<div class="modes">
+<div class="mode">
+<span>⚽</span>
+1 ضد 1
+</div>
+
+<div class="mode">
+<span>👥</span>
+2 ضد 2
+</div>
+</div>
+
+<footer>
+FOOTBALL CHALLENGE © 2026
+</footer>
 
 </body>
 </html>
